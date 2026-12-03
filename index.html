@@ -1,0 +1,2141 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later | Author: Pedro Sordo Martínez <amurlaniakea@gmail.com> -->
+<!DOCTYPE html>
+<html data-theme="dark" lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Immune-War-Sandbox // Innate Immune Cellular Automata</title>
+  <style>
+    /* ==========================================================================
+       DESIGN SYSTEM & BIO-HUD DARK THEME (ZERO DEPENDENCIES)
+       ========================================================================== */
+    :root {
+      --bg-void: #05080d;
+      --bg-panel: #0a1019;
+      --bg-panel-elevated: #0f1724;
+      --bg-input: #070b12;
+      --border-dim: #182538;
+      --border-glow: #233854;
+
+      --text-primary: #e6f1ff;
+      --text-secondary: #8ba3c7;
+      --text-muted: #52698a;
+
+      /* Bioluminescent Palette */
+      --neon-cyan: #00f3ff;
+      --neon-cyan-dim: rgba(0, 243, 255, 0.16);
+      --neon-emerald: #00ff9d;
+      --neon-emerald-dim: rgba(0, 255, 157, 0.15);
+      --neon-amber: #ffb800;
+      --neon-amber-dim: rgba(255, 184, 0, 0.18);
+      --neon-crimson: #ff2a6d;
+      --neon-crimson-dim: rgba(255, 42, 109, 0.18);
+      --neon-violet: #b84dff;
+      --neon-violet-dim: rgba(184, 77, 255, 0.18);
+
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle CRT / Microscope Scanline Overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(0, 243, 255, 0.04), transparent 65%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ==========================================================================
+       HEADER & LANGUAGE SELECTOR
+       ========================================================================== */
+    .hud-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: rgba(10, 16, 25, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-dim);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background: var(--neon-cyan-dim);
+      border: 1px solid var(--neon-cyan);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 14px rgba(0, 243, 255, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-live {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--neon-emerald-dim);
+      color: var(--neon-emerald);
+      border: 1px solid rgba(0, 255, 157, 0.4);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .lang-switcher {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .lang-btn.active {
+      background: var(--neon-cyan-dim);
+      color: var(--neon-cyan);
+      box-shadow: 0 0 10px rgba(0, 243, 255, 0.25);
+    }
+
+    .github-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-panel-elevated);
+      border: 1px solid var(--border-glow);
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .github-link:hover {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 12px rgba(0, 243, 255, 0.2);
+    }
+
+    /* ==========================================================================
+       MAIN WORKSPACE GRID
+       ========================================================================== */
+    .workspace {
+      position: relative;
+      z-index: 1;
+      max-width: 1580px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 16px;
+    }
+
+    @media (max-width: 1120px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border-dim);
+    }
+
+    .panel-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--neon-cyan);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       CANVAS VIEWPORT & INTERACTIVE BRUSH TOOLBAR
+       ========================================================================== */
+    .viewport-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-glow);
+      background: var(--bg-panel-elevated);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+      user-select: none;
+    }
+
+    .btn:hover {
+      border-color: var(--neon-cyan);
+      background: rgba(0, 243, 255, 0.08);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn.primary {
+      background: var(--neon-cyan-dim);
+      border-color: var(--neon-cyan);
+      color: var(--neon-cyan);
+      box-shadow: 0 0 12px rgba(0, 243, 255, 0.2);
+    }
+
+    .btn.danger:hover {
+      border-color: var(--neon-crimson);
+      color: var(--neon-crimson);
+      background: var(--neon-crimson-dim);
+    }
+
+    /* Brush Selector Pills */
+    .brush-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-md);
+      margin-bottom: 12px;
+    }
+
+    .brush-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-right: 4px;
+      font-weight: 600;
+    }
+
+    .brush-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: var(--bg-panel-elevated);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .brush-btn .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .brush-btn.active {
+      color: var(--text-primary);
+      background: #131f31;
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
+    }
+
+    .brush-btn[data-brush="bacteria"].active { border-color: var(--neon-crimson); box-shadow: 0 0 10px var(--neon-crimson-dim); }
+    .brush-btn[data-brush="virus"].active { border-color: var(--neon-violet); box-shadow: 0 0 10px var(--neon-violet-dim); }
+    .brush-btn[data-brush="cytokine"].active { border-color: var(--neon-amber); box-shadow: 0 0 10px var(--neon-amber-dim); }
+    .brush-btn[data-brush="neutrophil"].active { border-color: var(--neon-cyan); box-shadow: 0 0 10px var(--neon-cyan-dim); }
+    .brush-btn[data-brush="macrophage"].active { border-color: var(--neon-emerald); box-shadow: 0 0 10px var(--neon-emerald-dim); }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 360px;
+      max-height: 640px;
+      background: #04060a;
+      border: 1px solid var(--border-glow);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      cursor: crosshair;
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.9), 0 0 20px rgba(0, 243, 255, 0.08);
+    }
+
+    canvas#simCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .canvas-overlay-hud {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      font-size: 11px;
+    }
+
+    .hud-pill {
+      background: rgba(7, 11, 18, 0.84);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border-glow);
+      padding: 4px 10px;
+      border-radius: 4px;
+      color: var(--text-secondary);
+    }
+
+    .hud-pill strong {
+      color: var(--neon-cyan);
+    }
+
+    /* Legend Strip */
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-dim);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      background: var(--bg-input);
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-dim);
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       SIDEBAR: TELEMETRY, SCENARIOS & PARAMETERS
+       ========================================================================== */
+    .sidebar-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .metric-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+    }
+
+    .metric-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      letter-spacing: 0.05em;
+    }
+
+    .metric-value {
+      font-size: 18px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .sparkline-box {
+      width: 100%;
+      height: 74px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    canvas#chartCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Presets */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .preset-btn {
+      text-align: left;
+      padding: 9px 10px;
+      background: var(--bg-panel-elevated);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--neon-cyan);
+      background: rgba(0, 243, 255, 0.06);
+    }
+
+    .preset-btn span {
+      display: block;
+      font-size: 10px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Sliders */
+    .control-group {
+      margin-bottom: 12px;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      margin-bottom: 5px;
+      color: var(--text-secondary);
+    }
+
+    .control-header span:last-child {
+      color: var(--neon-cyan);
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 5px;
+      background: var(--bg-input);
+      border-radius: 4px;
+      border: 1px solid var(--border-dim);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--neon-cyan);
+      cursor: pointer;
+      box-shadow: 0 0 10px var(--neon-cyan);
+    }
+
+    /* Toggle Checkboxes */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-sm);
+      margin-top: 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .toggle-row input {
+      accent-color: var(--neon-cyan);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       DIDACTIC CELLULAR RULES SECTION (BOTTOM FULL-WIDTH)
+       ========================================================================== */
+    .didactic-section {
+      max-width: 1580px;
+      margin: 0 auto 28px auto;
+      padding: 0 16px;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .rule-card {
+      background: var(--bg-panel-elevated);
+      border: 1px solid var(--border-dim);
+      border-left: 3px solid var(--neon-cyan);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .rule-card.amber { border-left-color: var(--neon-amber); }
+    .rule-card.emerald { border-left-color: var(--neon-emerald); }
+    .rule-card.crimson { border-left-color: var(--neon-crimson); }
+
+    .rule-tag {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .rule-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .rule-desc {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .rule-formula {
+      margin-top: 8px;
+      padding: 6px 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-dim);
+      border-radius: 4px;
+      font-size: 10.5px;
+      color: var(--neon-cyan);
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       TOP HUD HEADER & TRILINGUAL SELECTOR
+       ======================================================================== -->
+  <header class="hud-header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00f3ff" stroke-width="2">
+          <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+          <circle cx="12" cy="12" r="3" fill="#00ff9d" stroke="none"></circle>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">
+          <span>Immune-War-Sandbox</span>
+          <span class="badge-live" data-i18n="badge">BIO-AUTOMATA v1.0</span>
+        </div>
+        <div class="brand-subtitle" data-i18n="subtitle">
+          Autómatas Celulares de Respuesta Inmune Innata // Quimiotaxis &amp; Inflamación Local
+        </div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <div class="lang-switcher" role="group" aria-label="Language selector">
+        <button class="lang-btn active" data-lang="es">ES</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="fr">FR</button>
+      </div>
+      <a class="github-link" href="#didactic-panel" data-i18n="docLink">
+        <span>[?]</span>
+        <span data-i18n="rulesAnchor">Reglas Biológicas</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN SIMULATION WORKSPACE
+       ======================================================================== -->
+  <main class="workspace">
+    <!-- LEFT: GEODESIC NEON CANVAS & INTERACTIVE BRUSHES -->
+    <section class="viewport-column">
+      <div class="panel">
+        <div class="toolbar-row">
+          <div class="btn-group">
+            <button id="btnPlayPause" class="btn primary">
+              <span id="playIcon">❚❚</span>
+              <span id="playText" data-i18n="pause">Pausar</span>
+            </button>
+            <button id="btnStep" class="btn">
+              <span>⏭</span>
+              <span data-i18n="step">Paso +1</span>
+            </button>
+            <button id="btnReset" class="btn danger">
+              <span>↺</span>
+              <span data-i18n="reset">Reiniciar Tejido</span>
+            </button>
+          </div>
+
+          <div class="btn-group">
+            <button id="btnGlow" class="btn primary" title="Toggle Neon Geodesic Shader">
+              <span>✦</span>
+              <span data-i18n="neonGlow">Brillo Geodésico: ON</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Inoculation Brush Bar -->
+        <div class="brush-bar">
+          <span class="brush-label" data-i18n="brushLabel">Inocular en lienzo:</span>
+          <button class="brush-btn active" data-brush="bacteria">
+            <span class="dot" style="background:#ff2a6d; box-shadow:0 0 8px #ff2a6d;"></span>
+            <span data-i18n="brushBacteria">Bacteria</span>
+          </button>
+          <button class="brush-btn" data-brush="virus">
+            <span class="dot" style="background:#b84dff; box-shadow:0 0 8px #b84dff;"></span>
+            <span data-i18n="brushVirus">Virus</span>
+          </button>
+          <button class="brush-btn" data-brush="cytokine">
+            <span class="dot" style="background:#ffb800; box-shadow:0 0 8px #ffb800;"></span>
+            <span data-i18n="brushCytokine">Pulso Citocinas</span>
+          </button>
+          <button class="brush-btn" data-brush="neutrophil">
+            <span class="dot" style="background:#00f3ff; box-shadow:0 0 8px #00f3ff;"></span>
+            <span data-i18n="brushNeutrophil">Neutrófilo</span>
+          </button>
+          <button class="brush-btn" data-brush="macrophage">
+            <span class="dot" style="background:#00ff9d; box-shadow:0 0 8px #00ff9d;"></span>
+            <span data-i18n="brushMacrophage">Macrófago</span>
+          </button>
+        </div>
+
+        <!-- HTML5 Canvas -->
+        <div class="canvas-wrapper" id="canvasContainer">
+          <canvas id="simCanvas"></canvas>
+          <div class="canvas-overlay-hud">
+            <div class="hud-pill">
+              <span data-i18n="tickLabel">CICLO:</span> <strong id="hudTick">0</strong> |
+              <span data-i18n="stateLabel">ESTADO:</span> <strong id="hudStatus">VIGILANCIA</strong>
+            </div>
+            <div class="hud-pill" data-i18n="canvasHint">
+              Clic o arrastra sobre la matriz geodésica para inocular
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual Legend -->
+        <div class="legend-grid">
+          <div class="legend-item">
+            <span class="swatch" style="background:#0d3b4c; border:1px solid #00f3ff;"></span>
+            <span data-i18n="legHealthy">Célula Epitelial Sana</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch" style="background:#ffb800; box-shadow:0 0 8px #ffb800;"></span>
+            <span data-i18n="legCytokine">Gradiente de Citocinas</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch" style="background:#ff2a6d; box-shadow:0 0 8px #ff2a6d;"></span>
+            <span data-i18n="legBacteria">Bacteria (Extracelular)</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch" style="background:#b84dff; box-shadow:0 0 8px #b84dff;"></span>
+            <span data-i18n="legVirus">Célula Infectada / Virus</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch" style="background:#00f3ff; box-shadow:0 0 8px #00f3ff;"></span>
+            <span data-i18n="legNeutrophil">Neutrófilo (Quimiotaxis)</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch" style="background:#00ff9d; box-shadow:0 0 8px #00ff9d;"></span>
+            <span data-i18n="legMacrophage">Macrófago (Fagocito)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: TELEMETRY, SCENARIOS & BIO-PARAMETERS -->
+    <aside class="sidebar-column">
+      <!-- Live Telemetry -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title" data-i18n="telemetryTitle">Telemetría del Tejido</h2>
+        </div>
+
+        <div class="telemetry-grid">
+          <div class="metric-card">
+            <div class="metric-label" data-i18n="statTissue">Tejido Sano</div>
+            <div class="metric-value" id="statTissueVal" style="color: var(--neon-emerald);">100%</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label" data-i18n="statPathogens">Carga Patógena</div>
+            <div class="metric-value" id="statPathogenVal" style="color: var(--neon-crimson);">0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label" data-i18n="statLeukocytes">Leucocitos Activos</div>
+            <div class="metric-value" id="statImmuneVal" style="color: var(--neon-cyan);">0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label" data-i18n="statCytokines">Índice Inflamatorio</div>
+            <div class="metric-value" id="statCytoVal" style="color: var(--neon-amber);">0.0</div>
+          </div>
+        </div>
+
+        <div class="sparkline-box">
+          <canvas id="chartCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Didactic Scenarios -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title" data-i18n="scenariosTitle">Escenarios Experimentales</h2>
+        </div>
+        <div class="preset-grid">
+          <button class="preset-btn" data-preset="wound">
+            <strong data-i18n="presetWound">Herida Bacteriana</strong>
+            <span data-i18n="presetWoundSub">Foco local + reclutamiento</span>
+          </button>
+          <button class="preset-btn" data-preset="viral">
+            <strong data-i18n="presetViral">Brote Viral</strong>
+            <span data-i18n="presetViralSub">Secuestro celular y lisis</span>
+          </button>
+          <button class="preset-btn" data-preset="storm">
+            <strong data-i18n="presetStorm">Tormenta Citocinas</strong>
+            <span data-i18n="presetStormSub">Hiperinflamación sistémica</span>
+          </button>
+          <button class="preset-btn" data-preset="homeostasis">
+            <strong data-i18n="presetHomeo">Homeostasis</strong>
+            <span data-i18n="presetHomeoSub">Patrulla basal sin infección</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Biological Parameters -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title" data-i18n="paramsTitle">Parámetros Biológicos</h2>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span data-i18n="paramRep">Tasa Replicación Patógena</span>
+            <span id="valRep">0.035</span>
+          </div>
+          <input type="range" id="sliderRep" min="0.005" max="0.09" step="0.005" value="0.035" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span data-i18n="paramDiff">Difusión de Citocinas</span>
+            <span id="valDiff">0.22</span>
+          </div>
+          <input type="range" id="sliderDiff" min="0.05" max="0.45" step="0.01" value="0.22" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span data-i18n="paramChemo">Sensibilidad Quimiotáctica</span>
+            <span id="valChemo">0.85</span>
+          </div>
+          <input type="range" id="sliderChemo" min="0.1" max="1.0" step="0.05" value="0.85" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <span data-i18n="paramRecruit">Extravasación Leucocitaria</span>
+            <span id="valRecruit">0.45</span>
+          </div>
+          <input type="range" id="sliderRecruit" min="0.0" max="1.0" step="0.05" value="0.45" />
+        </div>
+
+        <label class="toggle-row">
+          <span data-i18n="toggleVectors">Mostrar vectores de gradiente químico</span>
+          <input type="checkbox" id="chkVectors" checked />
+        </label>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ========================================================================
+       DIDACTIC PANEL: EMERGENT COMPLEXITY & LOCAL CELLULAR RULES
+       ======================================================================== -->
+  <section class="didactic-section" id="didactic-panel">
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title" data-i18n="didacticTitle">
+          Modelo Didáctico // Reglas Locales y Emergencia Inmunitaria
+        </h2>
+      </div>
+
+      <div class="rules-grid">
+        <article class="rule-card amber">
+          <div class="rule-tag" data-i18n="rule1Tag">REGLA 01 // SEÑALIZACIÓN PARACRINA</div>
+          <h3 class="rule-title" data-i18n="rule1Title">Gradiente de Citocinas (IL-8 / TNF-α)</h3>
+          <p class="rule-desc" data-i18n="rule1Desc">
+            Las células epiteliales dañadas o infectadas liberan citocinas proinflamatorias al espacio intersticial. El campo escalar se difunde hacia celdas geodésicas vecinas y decae exponencialmente.
+          </p>
+          <div class="rule-formula">C(x,t+1) = (1 - λ)·C(x,t) + D·∇²C + S_damage</div>
+        </article>
+
+        <article class="rule-card">
+          <div class="rule-tag" data-i18n="rule2Tag">REGLA 02 // QUIMIOTAXIS DIRIGIDA</div>
+          <h3 class="rule-title" data-i18n="rule2Title">Navegación por Gradiente Químico</h3>
+          <p class="rule-desc" data-i18n="rule2Desc">
+            Los leucocitos carecen de visión global. Evalúan la concentración local de citocinas en sus 6 vecinos hexagonales y sesgan su movimiento estocástico hacia el gradiente ascendente (∇C).
+          </p>
+          <div class="rule-formula">P(move → i) ∝ exp(β · ∇C_i)</div>
+        </article>
+
+        <article class="rule-card emerald">
+          <div class="rule-tag" data-i18n="rule3Tag">REGLA 03 // FAGOCITOSIS Y NETOSIS</div>
+          <h3 class="rule-title" data-i18n="rule3Title">División del Trabajo Inmunitario</h3>
+          <p class="rule-desc" data-i18n="rule3Desc">
+            Los neutrófilos llegan rápido en oleadas desde los capilares y destruyen bacterias agresivamente (vida media corta). Los macrófagos patrullan, fagocitan restos celulares y amplifican la alarma.
+          </p>
+          <div class="rule-formula">Neutrophil: fast/short-lived | Macrophage: APC/cleanup</div>
+        </article>
+
+        <article class="rule-card crimson">
+          <div class="rule-tag" data-i18n="rule4Tag">REGLA 04 // DINÁMICA PATÓGENA Y REPARACIÓN</div>
+          <h3 class="rule-title" data-i18n="rule4Title">Bacteria vs. Virus &amp; Mitosis Epitelial</h3>
+          <p class="rule-desc" data-i18n="rule4Desc">
+            Las bacterias se dividen extracelularmente necrosando tejido. Los virus secuestran células sanas hasta lisarlas y liberar viriones. Cuando las citocinas bajan, el tejido sano se regenera por mitosis.
+          </p>
+          <div class="rule-formula">Dead_Cell + Healthy_Neighbors → Mitosis (if C &lt; θ)</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       ZERO-DEPENDENCY ES6+ SIMULATION ENGINE & I18N CONTROLLER
+       ======================================================================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. TRILINGUAL DICTIONARY (ES / EN / FR)
+         ---------------------------------------------------------------------- */
+      const I18N = {
+        es: {
+          badge: "BIO-AUTÓMATA v1.0",
+          subtitle: "Autómatas Celulares de Respuesta Inmune Innata // Quimiotaxis & Inflamación Local",
+          rulesAnchor: "Reglas Biológicas",
+          play: "Reanudar",
+          pause: "Pausar",
+          step: "Paso +1",
+          reset: "Reiniciar Tejido",
+          neonGlowOn: "Brillo Geodésico: ON",
+          neonGlowOff: "Brillo Geodésico: OFF",
+          brushLabel: "Inocular en lienzo:",
+          brushBacteria: "Bacteria",
+          brushVirus: "Virus",
+          brushCytokine: "Pulso Citocinas",
+          brushNeutrophil: "Neutrófilo",
+          brushMacrophage: "Macrófago",
+          tickLabel: "CICLO:",
+          stateLabel: "ESTADO:",
+          canvasHint: "Clic o arrastra sobre la matriz geodésica para inocular",
+          statusSurveillance: "VIGILANCIA BASAL",
+          statusInflammation: "INFLAMACIÓN ACTIVA",
+          statusCritical: "ALERTA INFECCIOSA",
+          statusResolution: "RESOLUCIÓN Y REPARACIÓN",
+          legHealthy: "Célula Epitelial Sana",
+          legCytokine: "Gradiente de Citocinas",
+          legBacteria: "Bacteria (Extracelular)",
+          legVirus: "Célula Infectada / Virus",
+          legNeutrophil: "Neutrófilo (Quimiotaxis)",
+          legMacrophage: "Macrófago (Fagocito)",
+          telemetryTitle: "Telemetría del Tejido",
+          statTissue: "Tejido Sano",
+          statPathogens: "Carga Patógena",
+          statLeukocytes: "Leucocitos Activos",
+          statCytokines: "Índice Inflamatorio",
+          scenariosTitle: "Escenarios Experimentales",
+          presetWound: "Herida Bacteriana",
+          presetWoundSub: "Foco local + reclutamiento",
+          presetViral: "Brote Viral",
+          presetViralSub: "Secuestro celular y lisis",
+          presetStorm: "Tormenta Citocinas",
+          presetStormSub: "Hiperinflamación sistémica",
+          presetHomeo: "Homeostasis",
+          presetHomeoSub: "Patrulla basal sin infección",
+          paramsTitle: "Parámetros Biológicos",
+          paramRep: "Tasa Replicación Patógena",
+          paramDiff: "Difusión de Citocinas",
+          paramChemo: "Sensibilidad Quimiotáctica",
+          paramRecruit: "Extravasación Leucocitaria",
+          toggleVectors: "Mostrar vectores de gradiente químico",
+          didacticTitle: "Modelo Didáctico // Reglas Locales y Emergencia Inmunitaria",
+          rule1Tag: "REGLA 01 // SEÑALIZACIÓN PARACRINA",
+          rule1Title: "Gradiente de Citocinas (IL-8 / TNF-α)",
+          rule1Desc: "Las células epiteliales dañadas o infectadas liberan citocinas proinflamatorias al espacio intersticial. El campo escalar se difunde hacia celdas geodésicas vecinas y decae exponencialmente.",
+          rule2Tag: "REGLA 02 // QUIMIOTAXIS DIRIGIDA",
+          rule2Title: "Navegación por Gradiente Químico",
+          rule2Desc: "Los leucocitos carecen de visión global. Evalúan la concentración local de citocinas en sus 6 vecinos hexagonales y sesgan su movimiento estocástico hacia el gradiente ascendente (∇C).",
+          rule3Tag: "REGLA 03 // FAGOCITOSIS Y NETOSIS",
+          rule3Title: "División del Trabajo Inmunitario",
+          rule3Desc: "Los neutrófilos llegan rápido en oleadas desde los capilares y destruyen bacterias agresivamente (vida media corta). Los macrófagos patrullan, fagocitan restos celulares y amplifican la alarma.",
+          rule4Tag: "REGLA 04 // DINÁMICA PATÓGENA Y REPARACIÓN",
+          rule4Title: "Bacteria vs. Virus & Mitosis Epitelial",
+          rule4Desc: "Las bacterias se dividen extracelularmente necrosando tejido. Los virus secuestran células sanas hasta lisarlas y liberar viriones. Cuando las citocinas bajan, el tejido sano se regenera por mitosis."
+        },
+        en: {
+          badge: "BIO-AUTOMATA v1.0",
+          subtitle: "Innate Immune Response Cellular Automata // Chemotaxis & Local Inflammation",
+          rulesAnchor: "Biological Rules",
+          play: "Resume",
+          pause: "Pause",
+          step: "Step +1",
+          reset: "Reset Tissue",
+          neonGlowOn: "Geodesic Glow: ON",
+          neonGlowOff: "Geodesic Glow: OFF",
+          brushLabel: "Inoculate on canvas:",
+          brushBacteria: "Bacteria",
+          brushVirus: "Virus",
+          brushCytokine: "Cytokine Pulse",
+          brushNeutrophil: "Neutrophil",
+          brushMacrophage: "Macrophage",
+          tickLabel: "CYCLE:",
+          stateLabel: "STATUS:",
+          canvasHint: "Click or drag across the geodesic lattice to inoculate",
+          statusSurveillance: "BASAL SURVEILLANCE",
+          statusInflammation: "ACTIVE INFLAMMATION",
+          statusCritical: "INFECTIOUS ALERT",
+          statusResolution: "TISSUE REPAIR",
+          legHealthy: "Healthy Epithelial Cell",
+          legCytokine: "Cytokine Gradient",
+          legBacteria: "Bacteria (Extracellular)",
+          legVirus: "Infected Cell / Virus",
+          legNeutrophil: "Neutrophil (Chemotaxis)",
+          legMacrophage: "Macrophage (Phagocyte)",
+          telemetryTitle: "Tissue Telemetry",
+          statTissue: "Healthy Tissue",
+          statPathogens: "Pathogen Load",
+          statLeukocytes: "Active Leukocytes",
+          statCytokines: "Inflammatory Index",
+          scenariosTitle: "Experimental Scenarios",
+          presetWound: "Bacterial Wound",
+          presetWoundSub: "Local focus + recruitment",
+          presetViral: "Viral Outbreak",
+          presetViralSub: "Cell hijacking & lysis",
+          presetStorm: "Cytokine Storm",
+          presetStormSub: "Systemic hyperinflammation",
+          presetHomeo: "Homeostasis",
+          presetHomeoSub: "Basal patrol without infection",
+          paramsTitle: "Biological Parameters",
+          paramRep: "Pathogen Replication Rate",
+          paramDiff: "Cytokine Diffusion",
+          paramChemo: "Chemotactic Sensitivity",
+          paramRecruit: "Leukocyte Extravasation",
+          toggleVectors: "Show chemical gradient vectors",
+          didacticTitle: "Didactic Model // Local Rules & Emergent Immunity",
+          rule1Tag: "RULE 01 // PARACRINE SIGNALING",
+          rule1Title: "Cytokine Gradient (IL-8 / TNF-α)",
+          rule1Desc: "Damaged or infected epithelial cells release pro-inflammatory cytokines into the interstitial space. The scalar field diffuses to neighboring geodesic cells and decays exponentially.",
+          rule2Tag: "RULE 02 // DIRECTED CHEMOTAXIS",
+          rule2Title: "Chemical Gradient Navigation",
+          rule2Desc: "Leukocytes lack global vision. They sample local cytokine concentrations across their 6 hexagonal neighbors and bias their stochastic motion up the chemical gradient (∇C).",
+          rule3Tag: "RULE 03 // PHAGOCYTOSIS & NETOSIS",
+          rule3Title: "Immune Division of Labor",
+          rule3Desc: "Neutrophils arrive rapidly in waves from capillaries to aggressively engulf bacteria (short lifespan). Macrophages patrol, clear cellular debris, and amplify alarm signaling.",
+          rule4Tag: "RULE 04 // PATHOGEN DYNAMICS & REPAIR",
+          rule4Title: "Bacteria vs. Virus & Epithelial Mitosis",
+          rule4Desc: "Bacteria divide extracellularly causing necrosis. Viruses hijack healthy cells until lysis releases new virions. Once cytokines subside, healthy tissue regenerates via mitosis."
+        },
+        fr: {
+          badge: "BIO-AUTOMATE v1.0",
+          subtitle: "Automates Cellulaires de l'Immunité Innée // Chimiotactisme & Inflammation Locale",
+          rulesAnchor: "Règles Biologiques",
+          play: "Reprendre",
+          pause: "Pause",
+          step: "Pas +1",
+          reset: "Réinitialiser",
+          neonGlowOn: "Lueur Géodésique : ON",
+          neonGlowOff: "Lueur Géodésique : OFF",
+          brushLabel: "Inoculer sur la grille :",
+          brushBacteria: "Bactérie",
+          brushVirus: "Virus",
+          brushCytokine: "Impulsion Cytokines",
+          brushNeutrophil: "Neutrophile",
+          brushMacrophage: "Macrophage",
+          tickLabel: "CYCLE :",
+          stateLabel: "ÉTAT :",
+          canvasHint: "Cliquez ou glissez sur la matrice géodésique pour inoculer",
+          statusSurveillance: "SURVEILLANCE BASALE",
+          statusInflammation: "INFLAMMATION ACTIVE",
+          statusCritical: "ALERTE INFECTIEUSE",
+          statusResolution: "RÉPARATION TISSULAIRE",
+          legHealthy: "Cellule Épithéliale Saine",
+          legCytokine: "Gradient de Cytokines",
+          legBacteria: "Bactérie (Extracellulaire)",
+          legVirus: "Cellule Infectée / Virus",
+          legNeutrophil: "Neutrophile (Chimiotactisme)",
+          legMacrophage: "Macrophage (Phagocyte)",
+          telemetryTitle: "Télémétrie Tissulaire",
+          statTissue: "Tissu Sain",
+          statPathogens: "Charge Pathogène",
+          statLeukocytes: "Leucocytes Actifs",
+          statCytokines: "Indice Inflammatoire",
+          scenariosTitle: "Scénarios Expérimentaux",
+          presetWound: "Plaie Bactérienne",
+          presetWoundSub: "Foyer local + recrutement",
+          presetViral: "Épidémie Virale",
+          presetViralSub: "Détournement et lyse",
+          presetStorm: "Orage Cytokinique",
+          presetStormSub: "Hyperinflammation systémique",
+          presetHomeo: "Homéostasie",
+          presetHomeoSub: "Patrouille basale sans infection",
+          paramsTitle: "Paramètres Biologiques",
+          paramRep: "Taux Réplication Pathogène",
+          paramDiff: "Diffusion des Cytokines",
+          paramChemo: "Sensibilité Chimiotactique",
+          paramRecruit: "Extravasation Leucocytaire",
+          toggleVectors: "Afficher les vecteurs de gradient chimique",
+          didacticTitle: "Modèle Didactique // Règles Locales et Émergence Immunitaire",
+          rule1Tag: "RÈGLE 01 // SIGNALISATION PARACRINE",
+          rule1Title: "Gradient de Cytokines (IL-8 / TNF-α)",
+          rule1Desc: "Les cellules épithéliales lésées ou infectées libèrent des cytokines pro-inflammatoires. Le champ scalaire diffuse vers les cellules géodésiques voisines et décroît exponentiellement.",
+          rule2Tag: "RÈGLE 02 // CHIMIOTACTISME DIRIGÉ",
+          rule2Title: "Navigation par Gradient Chimique",
+          rule2Desc: "Les leucocytes n'ont pas de vision globale. Ils évaluent la concentration locale de cytokines chez leurs 6 voisins hexagonaux et orientent leur déplacement vers le gradient ascendant (∇C).",
+          rule3Tag: "RÈGLE 03 // PHAGOCYTOSE & NÉTOSE",
+          rule3Title: "Division du Travail Immunitaire",
+          rule3Desc: "Les neutrophiles arrivent rapidement depuis les capillaires pour éliminer les bactéries (courte durée de vie). Les macrophages patrouillent, nettoient les débris et amplifient l'alarme.",
+          rule4Tag: "RÈGLE 04 // DYNAMIQUE PATHOGÈNE & RÉPARATION",
+          rule4Title: "Bactéries vs Virus & Mitose Épithéliale",
+          rule4Desc: "Les bactéries se divisent dans le milieu extracellulaire. Les virus piratent les cellules saines jusqu'à leur lyse. Lorsque les cytokines diminuent, le tissu sain se régénère par mitose."
+        }
+      };
+
+      let currentLang = 'es';
+
+      function applyTranslations() {
+        const dict = I18N[currentLang];
+        document.documentElement.lang = currentLang;
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key]) el.textContent = dict[key];
+        });
+        updatePlayButtonUI();
+        updateGlowButtonUI();
+      }
+
+      /* ----------------------------------------------------------------------
+         2. GEODESIC HEXAGONAL CELLULAR AUTOMATA ENGINE
+         ---------------------------------------------------------------------- */
+      const canvas = document.getElementById('simCanvas');
+      const ctx = canvas.getContext('2d');
+      const chartCanvas = document.getElementById('chartCanvas');
+      const chartCtx = chartCanvas.getContext('2d');
+
+      // Tissue states
+      const CELL_HEALTHY = 0;
+      const CELL_DAMAGED = 1;
+      const CELL_INFECTED = 2; // Viral replication inside host cell
+      const CELL_DEAD = 3;
+
+      // Simulation state
+      const state = {
+        running: true,
+        tick: 0,
+        neonGlow: true,
+        showVectors: true,
+        activeBrush: 'bacteria',
+        cols: 34,
+        rows: 20,
+        hexRadius: 18,
+        cells: [],         // Hexagonal tissue nodes
+        bacteria: [],      // Extracellular bacteria agents
+        virions: [],       // Free viral particles seeking healthy cells
+        neutrophils: [],   // Fast chemotactic innate responders
+        macrophages: [],   // Heavy resident/recruited phagocytes
+        pulses: [],        // Visual bioluminescent bursts (phagocytosis / lysis)
+        history: [],       // Telemetry time series
+        params: {
+          replication: 0.035,
+          diffusion: 0.22,
+          chemotaxis: 0.85,
+          recruitment: 0.45
+        }
+      };
+
+      // Build hexagonal geodesic lattice
+      function initGrid() {
+        state.cells = [];
+        state.bacteria = [];
+        state.virions = [];
+        state.neutrophils = [];
+        state.macrophages = [];
+        state.pulses = [];
+        state.history = [];
+        state.tick = 0;
+
+        for (let r = 0; r < state.rows; r++) {
+          for (let c = 0; c < state.cols; c++) {
+            state.cells.push({
+              id: r * state.cols + c,
+              c,
+              r,
+              x: 0,
+              y: 0,
+              status: CELL_HEALTHY,
+              health: 1.0,
+              viralLoad: 0.0,
+              cytokine: 0.0,
+              nextCytokine: 0.0,
+              neighbors: []
+            });
+          }
+        }
+
+        // Precompute 6 hexagonal neighbors (odd-r offset coordinates)
+        for (let i = 0; i < state.cells.length; i++) {
+          const cell = state.cells[i];
+          const isOdd = cell.r % 2 === 1;
+          const offsets = isOdd
+            ? [[+1, 0], [+1, -1], [0, -1], [-1, 0], [0, +1], [+1, +1]]
+            : [[+1, 0], [0, -1], [-1, -1], [-1, 0], [-1, +1], [0, +1]];
+
+          for (const [dc, dr] of offsets) {
+            const nc = cell.c + dc;
+            const nr = cell.r + dr;
+            if (nc >= 0 && nc < state.cols && nr >= 0 && nr < state.rows) {
+              cell.neighbors.push(nr * state.cols + nc);
+            }
+          }
+        }
+
+        computeHexGeometry();
+      }
+
+      function computeHexGeometry() {
+        const container = document.getElementById('canvasContainer');
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const width = container.clientWidth;
+        const height = container.clientHeight;
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const padX = 24;
+        const padY = 24;
+        const availW = width - padX * 2;
+        const availH = height - padY * 2;
+
+        const rW = availW / ((state.cols + 0.5) * Math.sqrt(3));
+        const rH = availH / ((state.rows - 1) * 1.5 + 2);
+        const R = Math.max(10, Math.min(rW, rH));
+        state.hexRadius = R;
+
+        const hexW = Math.sqrt(3) * R;
+        const hexH = 1.5 * R;
+        const totalW = hexW * (state.cols + 0.5);
+        const totalH = hexH * (state.rows - 1) + 2 * R;
+        const startX = (width - totalW) / 2 + hexW / 2;
+        const startY = (height - totalH) / 2 + R;
+
+        for (const cell of state.cells) {
+          const offsetX = (cell.r % 2 === 1) ? hexW / 2 : 0;
+          cell.x = startX + cell.c * hexW + offsetX;
+          cell.y = startY + cell.r * hexH;
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         3. EXPERIMENTAL SCENARIOS & INOCULATION
+         ---------------------------------------------------------------------- */
+      function loadScenario(type) {
+        initGrid();
+        const midC = Math.floor(state.cols / 2);
+        const midR = Math.floor(state.rows / 2);
+
+        // Resident patrol macrophages (always present in healthy tissue)
+        for (let i = 0; i < 6; i++) {
+          const idx = Math.floor(Math.random() * state.cells.length);
+          spawnMacrophage(idx);
+        }
+
+        if (type === 'wound') {
+          // Localized bacterial cluster in center
+          for (let dr = -2; dr <= 2; dr++) {
+            for (let dc = -2; dc <= 2; dc++) {
+              if (Math.hypot(dc, dr) <= 2.2) {
+                const idx = (midR + dr) * state.cols + (midC + dc);
+                if (state.cells[idx]) {
+                  state.cells[idx].status = CELL_DAMAGED;
+                  state.cells[idx].health = 0.45;
+                  state.cells[idx].cytokine = 0.9;
+                  spawnBacteria(idx);
+                  spawnBacteria(idx);
+                }
+              }
+            }
+          }
+        } else if (type === 'viral') {
+          // Two viral foci hijacking epithelial cells
+          const foci = [
+            [Math.floor(state.cols * 0.35), Math.floor(state.rows * 0.45)],
+            [Math.floor(state.cols * 0.65), Math.floor(state.rows * 0.55)]
+          ];
+          for (const [fc, fr] of foci) {
+            const idx = fr * state.cols + fc;
+            if (state.cells[idx]) {
+              state.cells[idx].status = CELL_INFECTED;
+              state.cells[idx].viralLoad = 0.5;
+              state.cells[idx].cytokine = 0.6;
+              for (let k = 0; k < 5; k++) spawnVirion(idx);
+            }
+          }
+        } else if (type === 'storm') {
+          // Widespread cytokine surge + multiple bacterial pockets
+          for (let i = 0; i < state.cells.length; i++) {
+            if (Math.random() < 0.14) {
+              state.cells[i].cytokine = 0.85;
+              state.cells[i].status = CELL_DAMAGED;
+              state.cells[i].health = 0.5;
+              if (Math.random() < 0.5) spawnBacteria(i);
+            }
+          }
+          for (let n = 0; n < 14; n++) {
+            spawnNeutrophil(Math.floor(Math.random() * state.cells.length));
+          }
+        } else if (type === 'homeostasis') {
+          // Clean tissue with patrolling macrophages & 2 sentinel neutrophils
+          spawnNeutrophil(Math.floor(state.cells.length * 0.3));
+          spawnNeutrophil(Math.floor(state.cells.length * 0.7));
+        }
+
+        recordTelemetry();
+        render();
+      }
+
+      function spawnBacteria(cellIdx) {
+        if (state.bacteria.length > 350) return;
+        const c = state.cells[cellIdx];
+        state.bacteria.push({
+          cellIdx,
+          x: c.x + (Math.random() - 0.5) * state.hexRadius * 0.7,
+          y: c.y + (Math.random() - 0.5) * state.hexRadius * 0.7,
+          angle: Math.random() * Math.PI * 2,
+          energy: 0.4 + Math.random() * 0.4
+        });
+      }
+
+      function spawnVirion(cellIdx) {
+        if (state.virions.length > 300) return;
+        const c = state.cells[cellIdx];
+        state.virions.push({
+          cellIdx,
+          x: c.x + (Math.random() - 0.5) * state.hexRadius * 0.6,
+          y: c.y + (Math.random() - 0.5) * state.hexRadius * 0.6,
+          life: 90
+        });
+      }
+
+      function spawnNeutrophil(cellIdx) {
+        if (state.neutrophils.length > 140) return;
+        const c = state.cells[cellIdx];
+        state.neutrophils.push({
+          cellIdx,
+          x: c.x,
+          y: c.y,
+          age: 0,
+          maxAge: 160 + Math.floor(Math.random() * 80),
+          kills: 0
+        });
+      }
+
+      function spawnMacrophage(cellIdx) {
+        if (state.macrophages.length > 60) return;
+        const c = state.cells[cellIdx];
+        state.macrophages.push({
+          cellIdx,
+          x: c.x,
+          y: c.y,
+          age: 0,
+          maxAge: 600 + Math.floor(Math.random() * 250),
+          digestion: 0
+        });
+      }
+
+      function addPulse(x, y, color, maxR = 24) {
+        state.pulses.push({ x, y, color, r: 3, maxR, alpha: 0.95 });
+      }
+
+      /* ----------------------------------------------------------------------
+         4. CELLULAR AUTOMATA STEP LOGIC (BIOLOGICAL RULES)
+         ---------------------------------------------------------------------- */
+      function stepSimulation() {
+        state.tick++;
+        const { replication, diffusion, chemotaxis, recruitment } = state.params;
+
+        // RULE 1: Cytokine Diffusion & Decay across Geodesic Lattice
+        let totalCytokine = 0;
+        for (let i = 0; i < state.cells.length; i++) {
+          const cell = state.cells[i];
+          let neighborSum = 0;
+          for (const nIdx of cell.neighbors) {
+            neighborSum += state.cells[nIdx].cytokine;
+          }
+          const avgNeighbor = cell.neighbors.length > 0 ? neighborSum / cell.neighbors.length : 0;
+
+          // Discrete Laplacian diffusion + natural enzymatic decay
+          let cVal = cell.cytokine + diffusion * (avgNeighbor - cell.cytokine);
+          cVal *= 0.965;
+
+          // Damaged or infected epithelial cells continuously secrete alarm cytokines
+          if (cell.status === CELL_DAMAGED) cVal += 0.055;
+          if (cell.status === CELL_INFECTED) cVal += 0.075;
+
+          cell.nextCytokine = Math.min(1.0, Math.max(0, cVal));
+          totalCytokine += cell.nextCytokine;
+        }
+
+        for (let i = 0; i < state.cells.length; i++) {
+          state.cells[i].cytokine = state.cells[i].nextCytokine;
+        }
+
+        // RULE 2: Epithelial Tissue State Transitions (Viral Lysis & Mitotic Repair)
+        for (let i = 0; i < state.cells.length; i++) {
+          const cell = state.cells[i];
+
+          if (cell.status === CELL_INFECTED) {
+            cell.viralLoad += 0.018 + replication * 0.35;
+            cell.health -= 0.015;
+            if (cell.viralLoad >= 1.0 || cell.health <= 0) {
+              // Viral Lysis! Cell bursts and releases new virions
+              cell.status = CELL_DEAD;
+              cell.health = 0;
+              cell.viralLoad = 0;
+              cell.cytokine = Math.min(1.0, cell.cytokine + 0.65);
+              addPulse(cell.x, cell.y, '#b84dff', 28);
+              for (let v = 0; v < 4; v++) spawnVirion(i);
+            }
+          } else if (cell.status === CELL_DAMAGED) {
+            // Slow self-recovery if cytokine storm is low and no pathogens are present
+            if (cell.cytokine < 0.25 && Math.random() < 0.02) {
+              cell.health += 0.08;
+              if (cell.health >= 0.95) {
+                cell.health = 1.0;
+                cell.status = CELL_HEALTHY;
+              }
+            }
+          } else if (cell.status === CELL_DEAD) {
+            // Tissue regeneration via mitosis from healthy neighbors once inflammation resolves
+            if (cell.cytokine < 0.32 && Math.random() < 0.018) {
+              const healthyNeighbors = cell.neighbors.filter(
+                n => state.cells[n].status === CELL_HEALTHY
+              );
+              if (healthyNeighbors.length >= 2) {
+                cell.status = CELL_HEALTHY;
+                cell.health = 0.75;
+                addPulse(cell.x, cell.y, '#00ff9d', 16);
+              }
+            }
+          }
+        }
+
+        // RULE 3: Extracellular Bacteria Dynamics (Division & Tissue Necrosis)
+        const newBacteria = [];
+        for (let i = state.bacteria.length - 1; i >= 0; i--) {
+          const b = state.bacteria[i];
+          const cell = state.cells[b.cellIdx];
+
+          // Damage host epithelial cell
+          if (cell.status === CELL_HEALTHY || cell.status === CELL_DAMAGED) {
+            cell.health -= 0.028;
+            cell.cytokine = Math.min(1.0, cell.cytokine + 0.09);
+            if (cell.health <= 0) {
+              cell.status = CELL_DEAD;
+              cell.health = 0;
+            } else {
+              cell.status = CELL_DAMAGED;
+            }
+          }
+
+          // Bacterial binary fission
+          b.energy += replication;
+          if (b.energy >= 1.0) {
+            b.energy = 0.35;
+            const targetIdx = cell.neighbors.length > 0
+              ? cell.neighbors[Math.floor(Math.random() * cell.neighbors.length)]
+              : b.cellIdx;
+            if (state.bacteria.length + newBacteria.length < 340) {
+              const tc = state.cells[targetIdx];
+              newBacteria.push({
+                cellIdx: targetIdx,
+                x: tc.x + (Math.random() - 0.5) * state.hexRadius * 0.7,
+                y: tc.y + (Math.random() - 0.5) * state.hexRadius * 0.7,
+                angle: Math.random() * Math.PI * 2,
+                energy: 0.25
+              });
+            }
+          }
+
+          // Random motility to adjacent cell
+          if (Math.random() < 0.14 && cell.neighbors.length > 0) {
+            b.cellIdx = cell.neighbors[Math.floor(Math.random() * cell.neighbors.length)];
+          }
+          const curCell = state.cells[b.cellIdx];
+          b.angle += (Math.random() - 0.5) * 0.8;
+          const targetX = curCell.x + Math.cos(b.angle) * state.hexRadius * 0.38;
+          const targetY = curCell.y + Math.sin(b.angle) * state.hexRadius * 0.38;
+          b.x += (targetX - b.x) * 0.25;
+          b.y += (targetY - b.y) * 0.25;
+        }
+        state.bacteria.push(...newBacteria);
+
+        // RULE 4: Free Virions Seeking Healthy Epithelial Cells
+        for (let i = state.virions.length - 1; i >= 0; i--) {
+          const v = state.virions[i];
+          v.life--;
+          if (v.life <= 0) {
+            state.virions.splice(i, 1);
+            continue;
+          }
+
+          const cell = state.cells[v.cellIdx];
+          if (cell.status === CELL_HEALTHY && Math.random() < 0.28) {
+            // Viral entry & hijacking
+            cell.status = CELL_INFECTED;
+            cell.viralLoad = 0.15;
+            cell.cytokine = Math.min(1.0, cell.cytokine + 0.35);
+            state.virions.splice(i, 1);
+            continue;
+          }
+
+          if (cell.neighbors.length > 0 && Math.random() < 0.45) {
+            v.cellIdx = cell.neighbors[Math.floor(Math.random() * cell.neighbors.length)];
+          }
+          const nc = state.cells[v.cellIdx];
+          v.x += (nc.x + (Math.random() - 0.5) * 10 - v.x) * 0.35;
+          v.y += (nc.y + (Math.random() - 0.5) * 10 - v.y) * 0.35;
+        }
+
+        // RULE 5: Leukocyte Extravasation (Recruitment from Blood Vessels proportional to Cytokines)
+        const avgCytokine = totalCytokine / state.cells.length;
+        if (avgCytokine > 0.015 && Math.random() < recruitment * Math.min(1.0, avgCytokine * 6)) {
+          // Spawn at tissue periphery (simulating post-capillary venule extravasation)
+          const borderCells = state.cells.filter(
+            c => c.r === 0 || c.r === state.rows - 1 || c.c === 0 || c.c === state.cols - 1
+          );
+          const entry = borderCells[Math.floor(Math.random() * borderCells.length)];
+          if (entry) {
+            if (Math.random() < 0.78) {
+              spawnNeutrophil(entry.id);
+            } else {
+              spawnMacrophage(entry.id);
+            }
+          }
+        }
+
+        // RULE 6: Neutrophil Chemotaxis & Rapid Phagocytosis
+        for (let i = state.neutrophils.length - 1; i >= 0; i--) {
+          const n = state.neutrophils[i];
+          n.age++;
+          if (n.age > n.maxAge) {
+            // Apoptosis after fulfilling innate duty
+            state.neutrophils.splice(i, 1);
+            continue;
+          }
+
+          n.cellIdx = chooseChemotacticNextCell(n.cellIdx, chemotaxis);
+          const cell = state.cells[n.cellIdx];
+          n.x += (cell.x - n.x) * 0.42;
+          n.y += (cell.y - n.y) * 0.42;
+
+          // Phagocytose bacteria in current or immediate cell
+          const bIdx = state.bacteria.findIndex(b => b.cellIdx === n.cellIdx);
+          if (bIdx !== -1) {
+            state.bacteria.splice(bIdx, 1);
+            n.kills++;
+            addPulse(n.x, n.y, '#00f3ff', 18);
+            if (n.kills >= 4) {
+              // NETosis burst (Neutrophil Extracellular Trap)
+              addPulse(n.x, n.y, '#00f3ff', 30);
+              state.neutrophils.splice(i, 1);
+            }
+            continue;
+          }
+
+          // Neutralize free virions
+          const vIdx = state.virions.findIndex(v => v.cellIdx === n.cellIdx);
+          if (vIdx !== -1) {
+            state.virions.splice(vIdx, 1);
+            addPulse(n.x, n.y, '#00f3ff', 14);
+          }
+        }
+
+        // RULE 7: Macrophage Patrol, Phagocytosis & Cytokine Amplification
+        for (let i = state.macrophages.length - 1; i >= 0; i--) {
+          const m = state.macrophages[i];
+          m.age++;
+          if (m.age > m.maxAge && state.macrophages.length > 5) {
+            state.macrophages.splice(i, 1);
+            continue;
+          }
+
+          // Macrophages move slightly slower (every 2nd tick) but have broad phagocytic capacity
+          if (state.tick % 2 === 0) {
+            m.cellIdx = chooseChemotacticNextCell(m.cellIdx, chemotaxis * 0.85);
+          }
+          const cell = state.cells[m.cellIdx];
+          m.x += (cell.x - m.x) * 0.28;
+          m.y += (cell.y - m.y) * 0.28;
+
+          // Engulf bacteria
+          const bIdx = state.bacteria.findIndex(b => b.cellIdx === m.cellIdx);
+          if (bIdx !== -1) {
+            state.bacteria.splice(bIdx, 1);
+            cell.cytokine = Math.min(1.0, cell.cytokine + 0.25); // Secrete TNF-a alarm
+            addPulse(m.x, m.y, '#00ff9d', 22);
+          }
+
+          // Clear virions & lysed infected cells
+          const vIdx = state.virions.findIndex(v => v.cellIdx === m.cellIdx);
+          if (vIdx !== -1) {
+            state.virions.splice(vIdx, 1);
+            addPulse(m.x, m.y, '#00ff9d', 18);
+          }
+
+          if (cell.status === CELL_INFECTED && Math.random() < 0.35) {
+            cell.status = CELL_DEAD;
+            cell.viralLoad = 0;
+            cell.cytokine = Math.min(1.0, cell.cytokine + 0.3);
+            addPulse(m.x, m.y, '#00ff9d', 24);
+          }
+        }
+
+        // Update visual pulses
+        for (let i = state.pulses.length - 1; i >= 0; i--) {
+          const p = state.pulses[i];
+          p.r += 1.6;
+          p.alpha -= 0.065;
+          if (p.alpha <= 0) state.pulses.splice(i, 1);
+        }
+
+        recordTelemetry();
+      }
+
+      // Biased random walk up the chemical cytokine gradient (∇C)
+      function chooseChemotacticNextCell(currentIdx, sensitivity) {
+        const cell = state.cells[currentIdx];
+        if (!cell || cell.neighbors.length === 0) return currentIdx;
+
+        // With low probability, perform random exploratory step
+        if (Math.random() > sensitivity) {
+          return cell.neighbors[Math.floor(Math.random() * cell.neighbors.length)];
+        }
+
+        let bestIdx = currentIdx;
+        let maxScore = cell.cytokine + (Math.random() * 0.04);
+
+        for (const nIdx of cell.neighbors) {
+          const nCell = state.cells[nIdx];
+          // Bonus attraction if pathogen is directly inside neighbor cell
+          const hasBacteria = state.bacteria.some(b => b.cellIdx === nIdx) ? 0.35 : 0;
+          const score = nCell.cytokine + hasBacteria + (Math.random() * 0.06);
+          if (score > maxScore) {
+            maxScore = score;
+            bestIdx = nIdx;
+          }
+        }
+        return bestIdx;
+      }
+
+      /* ----------------------------------------------------------------------
+         5. TELEMETRY & MINI SPARKLINE RENDERER
+         ---------------------------------------------------------------------- */
+      function recordTelemetry() {
+        let healthyCount = 0;
+        let totalCyto = 0;
+        for (const c of state.cells) {
+          if (c.status === CELL_HEALTHY) healthyCount++;
+          totalCyto += c.cytokine;
+        }
+
+        const healthyPct = Math.round((healthyCount / state.cells.length) * 100);
+        const pathogenLoad = state.bacteria.length + state.virions.length +
+          state.cells.filter(c => c.status === CELL_INFECTED).length;
+        const immuneCount = state.neutrophils.length + state.macrophages.length;
+        const cytoIndex = (totalCyto / state.cells.length) * 10;
+
+        document.getElementById('hudTick').textContent = state.tick;
+        document.getElementById('statTissueVal').textContent = `${healthyPct}%`;
+        document.getElementById('statPathogenVal').textContent = pathogenLoad;
+        document.getElementById('statImmuneVal').textContent = immuneCount;
+        document.getElementById('statCytoVal').textContent = cytoIndex.toFixed(1);
+
+        // Update dynamic biological status badge
+        const dict = I18N[currentLang];
+        const statusEl = document.getElementById('hudStatus');
+        if (pathogenLoad > 45 || healthyPct < 65) {
+          statusEl.textContent = dict.statusCritical;
+          statusEl.style.color = '#ff2a6d';
+        } else if (pathogenLoad > 0 || cytoIndex > 1.2) {
+          statusEl.textContent = dict.statusInflammation;
+          statusEl.style.color = '#ffb800';
+        } else if (healthyPct < 98) {
+          statusEl.textContent = dict.statusResolution;
+          statusEl.style.color = '#00ff9d';
+        } else {
+          statusEl.textContent = dict.statusSurveillance;
+          statusEl.style.color = '#00f3ff';
+        }
+
+        state.history.push({ healthyPct, pathogenLoad, immuneCount });
+        if (state.history.length > 90) state.history.shift();
+        renderSparkline();
+      }
+
+      function renderSparkline() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = chartCanvas.clientWidth;
+        const h = chartCanvas.clientHeight;
+        if (w === 0 || h === 0) return;
+
+        chartCanvas.width = w * dpr;
+        chartCanvas.height = h * dpr;
+        chartCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        chartCtx.clearRect(0, 0, w, h);
+
+        if (state.history.length < 2) return;
+
+        const drawSeries = (getter, maxVal, color) => {
+          chartCtx.beginPath();
+          chartCtx.strokeStyle = color;
+          chartCtx.lineWidth = 1.8;
+          state.history.forEach((pt, idx) => {
+            const x = (idx / (state.history.length - 1)) * w;
+            const norm = Math.min(1, getter(pt) / maxVal);
+            const y = h - 6 - norm * (h - 12);
+            if (idx === 0) chartCtx.moveTo(x, y);
+            else chartCtx.lineTo(x, y);
+          });
+          chartCtx.stroke();
+        };
+
+        drawSeries(p => p.healthyPct, 100, '#00ff9d');
+        drawSeries(p => p.pathogenLoad, 160, '#ff2a6d');
+        drawSeries(p => p.immuneCount, 120, '#00f3ff');
+      }
+
+      /* ----------------------------------------------------------------------
+         6. HIGH-FIDELITY NEON GEODESIC CANVAS RENDERER (shadowBlur)
+         ---------------------------------------------------------------------- */
+      function drawHexPath(x, y, r) {
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const angle = (Math.PI / 3) * i - Math.PI / 6;
+          const px = x + r * Math.cos(angle);
+          const py = y + r * Math.sin(angle);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+      }
+
+      function render() {
+        const width = canvas.clientWidth;
+        const height = canvas.clientHeight;
+        ctx.clearRect(0, 0, width, height);
+
+        const R = state.hexRadius;
+        const innerR = R * 0.91;
+
+        // 1. Render Geodesic Tissue Cells & Cytokine Fields
+        for (let i = 0; i < state.cells.length; i++) {
+          const cell = state.cells[i];
+          drawHexPath(cell.x, cell.y, innerR);
+
+          // Base fill according to cellular state & cytokine concentration
+          if (cell.status === CELL_DEAD) {
+            ctx.fillStyle = 'rgba(18, 22, 30, 0.75)';
+          } else if (cell.status === CELL_INFECTED) {
+            const pulse = 0.35 + Math.sin(state.tick * 0.25 + i) * 0.15;
+            ctx.fillStyle = `rgba(184, 77, 255, ${pulse})`;
+          } else if (cell.cytokine > 0.05) {
+            const alpha = Math.min(0.42, cell.cytokine * 0.45);
+            ctx.fillStyle = `rgba(255, 184, 0, ${alpha})`;
+          } else {
+            ctx.fillStyle = 'rgba(10, 25, 38, 0.68)';
+          }
+          ctx.fill();
+
+          // Geodesic Neon Wireframe Edge with shadowBlur
+          if (state.neonGlow && (cell.cytokine > 0.12 || cell.status !== CELL_HEALTHY)) {
+            if (cell.status === CELL_INFECTED) {
+              ctx.strokeStyle = '#b84dff';
+              ctx.shadowColor = '#b84dff';
+              ctx.shadowBlur = 12;
+            } else if (cell.cytokine > 0.12) {
+              ctx.strokeStyle = `rgba(255, 184, 0, ${Math.min(0.95, 0.3 + cell.cytokine)})`;
+              ctx.shadowColor = '#ffb800';
+              ctx.shadowBlur = Math.round(14 * cell.cytokine);
+            } else {
+              ctx.strokeStyle = 'rgba(255, 42, 109, 0.45)';
+              ctx.shadowColor = '#ff2a6d';
+              ctx.shadowBlur = 6;
+            }
+            ctx.lineWidth = 1.25;
+          } else {
+            ctx.shadowBlur = state.neonGlow ? 5 : 0;
+            ctx.shadowColor = 'rgba(0, 243, 255, 0.35)';
+            ctx.strokeStyle = cell.status === CELL_DEAD
+              ? 'rgba(45, 58, 78, 0.35)'
+              : 'rgba(0, 243, 255, 0.22)';
+            ctx.lineWidth = 0.9;
+          }
+          ctx.stroke();
+
+          // Reset shadow for crisp interior nucleus / vectors
+          ctx.shadowBlur = 0;
+
+          // Subtle epithelial nucleus dot for living cells
+          if (cell.status === CELL_HEALTHY || cell.status === CELL_DAMAGED) {
+            ctx.beginPath();
+            ctx.arc(cell.x, cell.y, 1.6, 0, Math.PI * 2);
+            ctx.fillStyle = cell.status === CELL_DAMAGED
+              ? 'rgba(255, 184, 0, 0.65)'
+              : 'rgba(0, 243, 255, 0.28)';
+            ctx.fill();
+          }
+
+          // Optional Chemotactic Gradient Vector Arrow (∇C)
+          if (state.showVectors && cell.cytokine > 0.08 && cell.neighbors.length > 0) {
+            let maxN = cell;
+            for (const nIdx of cell.neighbors) {
+              if (state.cells[nIdx].cytokine > maxN.cytokine) {
+                maxN = state.cells[nIdx];
+              }
+            }
+            if (maxN.id !== cell.id && maxN.cytokine - cell.cytokine > 0.01) {
+              const angle = Math.atan2(maxN.y - cell.y, maxN.x - cell.x);
+              const len = R * 0.42;
+              ctx.beginPath();
+              ctx.moveTo(cell.x, cell.y);
+              ctx.lineTo(cell.x + Math.cos(angle) * len, cell.y + Math.sin(angle) * len);
+              ctx.strokeStyle = 'rgba(255, 184, 0, 0.55)';
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+        }
+
+        // 2. Render Free Virions (Violet Spikes)
+        if (state.virions.length > 0) {
+          ctx.save();
+          if (state.neonGlow) {
+            ctx.shadowColor = '#b84dff';
+            ctx.shadowBlur = 8;
+          }
+          ctx.fillStyle = '#d580ff';
+          for (const v of state.virions) {
+            ctx.beginPath();
+            ctx.arc(v.x, v.y, 2.3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // 3. Render Extracellular Bacteria (Crimson Neon Bacilli)
+        if (state.bacteria.length > 0) {
+          ctx.save();
+          if (state.neonGlow) {
+            ctx.shadowColor = '#ff2a6d';
+            ctx.shadowBlur = 10;
+          }
+          ctx.strokeStyle = '#ff2a6d';
+          ctx.lineWidth = 2.6;
+          ctx.lineCap = 'round';
+          for (const b of state.bacteria) {
+            const dx = Math.cos(b.angle) * 3.2;
+            const dy = Math.sin(b.angle) * 3.2;
+            ctx.beginPath();
+            ctx.moveTo(b.x - dx, b.y - dy);
+            ctx.lineTo(b.x + dx, b.y + dy);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 4. Render Neutrophils (Cyan Fast Responders with Multi-lobed Nucleus)
+        if (state.neutrophils.length > 0) {
+          ctx.save();
+          if (state.neonGlow) {
+            ctx.shadowColor = '#00f3ff';
+            ctx.shadowBlur = 14;
+          }
+          for (const n of state.neutrophils) {
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, 5.2, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0, 243, 255, 0.25)';
+            ctx.fill();
+            ctx.strokeStyle = '#00f3ff';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+
+            // Core dot
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, 2.0, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // 5. Render Macrophages (Large Emerald Ameboid Phagocytes)
+        if (state.macrophages.length > 0) {
+          ctx.save();
+          if (state.neonGlow) {
+            ctx.shadowColor = '#00ff9d';
+            ctx.shadowBlur = 16;
+          }
+          for (const m of state.macrophages) {
+            ctx.beginPath();
+            const lobes = 7;
+            for (let k = 0; k <= lobes; k++) {
+              const a = (k / lobes) * Math.PI * 2 + state.tick * 0.05;
+              const rad = 7.8 + Math.sin(a * 3 + state.tick * 0.1) * 1.4;
+              const px = m.x + Math.cos(a) * rad;
+              const py = m.y + Math.sin(a) * rad;
+              if (k === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(0, 255, 157, 0.28)';
+            ctx.fill();
+            ctx.strokeStyle = '#00ff9d';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+
+            // Kidney-shaped nucleus
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, 2.6, 0, Math.PI * 2);
+            ctx.fillStyle = '#00ff9d';
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // 6. Render Bioluminescent Action Pulses (Phagocytosis / Lysis)
+        for (const p of state.pulses) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.strokeStyle = p.color;
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.lineWidth = 1.8;
+          if (state.neonGlow) {
+            ctx.shadowColor = p.color;
+            ctx.shadowBlur = 12;
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         7. USER INTERACTION (POINTER INOCULATION & UI CONTROLS)
+         ---------------------------------------------------------------------- */
+      function inoculateAtPoint(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+
+        // Find nearest geodesic hex cell
+        let nearest = null;
+        let bestDist = Infinity;
+        for (const cell of state.cells) {
+          const d = Math.hypot(cell.x - x, cell.y - y);
+          if (d < bestDist) {
+            bestDist = d;
+            nearest = cell;
+          }
+        }
+        if (!nearest || bestDist > state.hexRadius * 1.8) return;
+
+        const brush = state.activeBrush;
+        if (brush === 'bacteria') {
+          spawnBacteria(nearest.id);
+          spawnBacteria(nearest.id);
+          nearest.cytokine = Math.min(1.0, nearest.cytokine + 0.35);
+          addPulse(nearest.x, nearest.y, '#ff2a6d', 18);
+        } else if (brush === 'virus') {
+          if (nearest.status === CELL_HEALTHY) {
+            nearest.status = CELL_INFECTED;
+            nearest.viralLoad = 0.35;
+          }
+          spawnVirion(nearest.id);
+          spawnVirion(nearest.id);
+          nearest.cytokine = Math.min(1.0, nearest.cytokine + 0.3);
+          addPulse(nearest.x, nearest.y, '#b84dff', 18);
+        } else if (brush === 'cytokine') {
+          nearest.cytokine = 1.0;
+          for (const nIdx of nearest.neighbors) {
+            state.cells[nIdx].cytokine = Math.min(1.0, state.cells[nIdx].cytokine + 0.7);
+          }
+          addPulse(nearest.x, nearest.y, '#ffb800', 26);
+        } else if (brush === 'neutrophil') {
+          spawnNeutrophil(nearest.id);
+          addPulse(nearest.x, nearest.y, '#00f3ff', 18);
+        } else if (brush === 'macrophage') {
+          spawnMacrophage(nearest.id);
+          addPulse(nearest.x, nearest.y, '#00ff9d', 20);
+        }
+
+        recordTelemetry();
+        render();
+      }
+
+      let isPointerDown = false;
+      canvas.addEventListener('pointerdown', e => {
+        isPointerDown = true;
+        inoculateAtPoint(e.clientX, e.clientY);
+      });
+      canvas.addEventListener('pointermove', e => {
+        if (isPointerDown) inoculateAtPoint(e.clientX, e.clientY);
+      });
+      window.addEventListener('pointerup', () => {
+        isPointerDown = false;
+      });
+
+      // UI Control Bindings
+      function updatePlayButtonUI() {
+        const dict = I18N[currentLang];
+        document.getElementById('playIcon').textContent = state.running ? '❚❚' : '▶';
+        document.getElementById('playText').textContent = state.running ? dict.pause : dict.play;
+      }
+
+      function updateGlowButtonUI() {
+        const dict = I18N[currentLang];
+        const btn = document.getElementById('btnGlow');
+        btn.querySelector('span:last-child').textContent = state.neonGlow
+          ? dict.neonGlowOn
+          : dict.neonGlowOff;
+        btn.classList.toggle('primary', state.neonGlow);
+      }
+
+      document.getElementById('btnPlayPause').addEventListener('click', () => {
+        state.running = !state.running;
+        updatePlayButtonUI();
+      });
+
+      document.getElementById('btnStep').addEventListener('click', () => {
+        state.running = false;
+        updatePlayButtonUI();
+        stepSimulation();
+        render();
+      });
+
+      document.getElementById('btnReset').addEventListener('click', () => {
+        loadScenario('wound');
+      });
+
+      document.getElementById('btnGlow').addEventListener('click', () => {
+        state.neonGlow = !state.neonGlow;
+        updateGlowButtonUI();
+        render();
+      });
+
+      // Brush selection
+      document.querySelectorAll('.brush-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.brush-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.activeBrush = btn.getAttribute('data-brush');
+        });
+      });
+
+      // Preset scenarios
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          loadScenario(btn.getAttribute('data-preset'));
+        });
+      });
+
+      // Parameter sliders
+      const bindSlider = (sliderId, labelId, paramKey) => {
+        const slider = document.getElementById(sliderId);
+        const label = document.getElementById(labelId);
+        slider.addEventListener('input', () => {
+          const val = parseFloat(slider.value);
+          state.params[paramKey] = val;
+          label.textContent = val;
+        });
+      };
+      bindSlider('sliderRep', 'valRep', 'replication');
+      bindSlider('sliderDiff', 'valDiff', 'diffusion');
+      bindSlider('sliderChemo', 'valChemo', 'chemotaxis');
+      bindSlider('sliderRecruit', 'valRecruit', 'recruitment');
+
+      document.getElementById('chkVectors').addEventListener('change', e => {
+        state.showVectors = e.target.checked;
+        render();
+      });
+
+      // Language Switcher
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentLang = btn.getAttribute('data-lang');
+          applyTranslations();
+          recordTelemetry();
+        });
+      });
+
+      // Resize Handler
+      window.addEventListener('resize', () => {
+        computeHexGeometry();
+        render();
+        renderSparkline();
+      });
+
+      /* ----------------------------------------------------------------------
+         8. MAIN ANIMATION LOOP (CONTROLLED TIMESTEP)
+         ---------------------------------------------------------------------- */
+      let lastStepTime = 0;
+      const STEP_INTERVAL_MS = 115;
+
+      function mainLoop(timestamp) {
+        if (state.running && timestamp - lastStepTime >= STEP_INTERVAL_MS) {
+          stepSimulation();
+          lastStepTime = timestamp;
+        }
+        render();
+        requestAnimationFrame(mainLoop);
+      }
+
+      window.onload = () => {
+        applyTranslations();
+        loadScenario('wound');
+        requestAnimationFrame(mainLoop);
+      };
+    })();
+  </script>
+<footer id="repo-footer" style="padding:12px;font-family:monospace;font-size:12px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;"><span>Pedro Sordo Martínez <amurlaniakea@gmail.com> · AGPL-3.0-or-later</span><a href="https://github.com/amurlaniakea/Immune-War-Sandbox" target="_blank" rel="noopener">GitHub: amurlaniakea/Immune-War-Sandbox</a><button type="button" id="themeToggleBtn" onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme==="light"?"dark":"light"">Dark / Light</button></footer>
+</body>
+</html>

@@ -1,0 +1,16 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+test("SPDX and author metadata present", () => {
+  const html = fs.readFileSync("index.html", "utf8");
+  const readme = fs.readFileSync("README.md", "utf8");
+  assert.match(html, /SPDX-License-Identifier: AGPL-3.0-or-later/);
+  assert.match(html, /Pedro Sordo Martínez/);
+  assert.match(readme, /amurlaniakea@gmail\.com/);
+});
+test("Trilingual support, theme toggle, and GitHub link", () => {
+  const html = fs.readFileSync("index.html", "utf8");
+  assert.match(html, /data-theme/);
+  assert.match(html, /https:\/\/github\.com\/amurlaniakea\/Immune-War-Sandbox/);
+  assert.match(html, /ES|EN|FR/);
+});
