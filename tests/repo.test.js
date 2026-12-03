@@ -14,3 +14,8 @@ test("Trilingual support, theme toggle, and GitHub link", () => {
   assert.match(html, /https:\/\/github\.com\/amurlaniakea\/Immune-War-Sandbox/);
   assert.match(html, /ES|EN|FR/);
 });
+
+test("Live demo URL in README", () => {
+  const readme = fs.readFileSync("README.md", "utf8");
+  assert.match(readme, /https:\/\/amurlaniakea\.github\.io\/Immune-War-Sandbox\//);
+});
