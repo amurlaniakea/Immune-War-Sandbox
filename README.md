@@ -12,6 +12,9 @@
 
 **Live Demo**: https://amurlaniakea.github.io/Immune-War-Sandbox/
 
+![Immune-War-Sandbox Preview](assets/immune-war-sandbox-preview.png)
+
+
 ## 🎯 Enfoque Didáctico
 
 **Immune-War-Sandbox** adapta la filosofía de los autómatas celulares tipo *"Juego de la Vida"* a una matriz tisular hexagonal (geodésica) para enseñar de forma visual e intuitiva cómo la **complejidad emergente del sistema inmunitario innato** surge a partir de reglas locales simples sin control centralizado:

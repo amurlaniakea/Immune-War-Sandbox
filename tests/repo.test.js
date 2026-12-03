@@ -26,3 +26,9 @@ test("Theme toggle script and MagoPredator SPAIN signature present", () => {
   assert.match(html, /class="sig-mp">MagoPredator/);
   assert.match(html, /class="sig-sp">SPAIN/);
 });
+
+test("Clean screenshot asset exists and is referenced in README", () => {
+  const readme = fs.readFileSync("README.md", "utf8");
+  assert.ok(fs.existsSync("assets/immune-war-sandbox-preview.png"));
+  assert.match(readme, /assets\/immune-war-sandbox-preview\.png/);
+});
