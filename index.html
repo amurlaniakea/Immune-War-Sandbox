@@ -636,6 +636,7 @@
     }
   </style>
 <style id="repo-theme-style">html[data-theme="light"]{filter:invert(1) hue-rotate(180deg)}html[data-theme="light"] canvas,html[data-theme="light"] img,html[data-theme="light"] video,html[data-theme="light"] #repo-footer{filter:invert(1) hue-rotate(180deg)}#repo-footer{background:#0b101b;color:#e2e8f0;border-top:1px solid rgba(148,163,184,.25);padding:12px 16px;font-family:monospace;font-size:12px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}#repo-footer a{color:#38bdf8}#themeToggleBtn{cursor:pointer;padding:4px 10px;border-radius:6px;border:1px solid #64748b;background:#1e293b;color:#f8fafc;font-family:monospace;font-size:12px}.sig-mp{color:#22c55e;font-weight:700}.sig-sp{color:#a855f7;font-weight:700}</style>
+<style id="rule-formula-style">.rule-formula{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:0.95rem;line-height:1.65;padding:10px 14px;margin:8px 0;border-radius:8px;background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.28);color:#e2e8f0;overflow-x:auto}.rule-formula sub{font-size:0.72em;line-height:0;position:relative;vertical-align:baseline;bottom:-0.25em;color:#38bdf8}.rule-formula i{font-style:italic;color:#f8fafc}</style>
 </head>
 <body>
   <!-- ========================================================================
@@ -894,7 +895,7 @@
           <p class="rule-desc" data-i18n="rule1Desc">
             Las células epiteliales dañadas o infectadas liberan citocinas proinflamatorias al espacio intersticial. El campo escalar se difunde hacia celdas geodésicas vecinas y decae exponencialmente.
           </p>
-          <div class="rule-formula">C(x,t+1) = (1 - λ)·C(x,t) + D·∇²C + S_damage</div>
+          <div class="rule-formula"><i>C</i>(<i>x</i>, <i>t</i>+1) = (1 − λ)·<i>C</i>(<i>x</i>, <i>t</i>) + <i>D</i>·∇²<i>C</i> + <i>S</i><sub>damage</sub></div>
         </article>
 
         <article class="rule-card">
@@ -903,7 +904,7 @@
           <p class="rule-desc" data-i18n="rule2Desc">
             Los leucocitos carecen de visión global. Evalúan la concentración local de citocinas en sus 6 vecinos hexagonales y sesgan su movimiento estocástico hacia el gradiente ascendente (∇C).
           </p>
-          <div class="rule-formula">P(move → i) ∝ exp(β · ∇C_i)</div>
+          <div class="rule-formula"><i>P</i>(move → <i>i</i>) ∝ exp(β · ∇<i>C</i><sub><i>i</i></sub>)</div>
         </article>
 
         <article class="rule-card emerald">

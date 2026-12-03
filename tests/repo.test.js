@@ -32,3 +32,10 @@ test("Clean screenshot asset exists and is referenced in README", () => {
   assert.ok(fs.existsSync("assets/immune-war-sandbox-preview.png"));
   assert.match(readme, /assets\/immune-war-sandbox-preview\.png/);
 });
+
+test("Mathematical formulas rendered cleanly with subscripts and styling", () => {
+  const html = fs.readFileSync("index.html", "utf8");
+  assert.match(html, /id="rule-formula-style"/);
+  assert.match(html, /<sub>damage<\/sub>/);
+  assert.match(html, /<sub><i>i<\/i><\/sub>/);
+});
