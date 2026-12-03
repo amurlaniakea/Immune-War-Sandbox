@@ -37,17 +37,6 @@
 
 ---
 
-## 🚀 Despliegue en GitHub Pages
-
-Este repositorio está diseñado como un sitio estático autocontenido (`index.html`) sin procesos de compilación (*build steps*):
-
-1. Crea un nuevo repositorio en GitHub llamado `Immune-War-Sandbox`.
-2. Sube los archivos `index.html` y `README.md` a la rama `main`.
-3. Ve a **Settings → Pages** en tu repositorio.
-4. En **Source**, selecciona `Deploy from a branch`, elige la rama `main` y la carpeta `/ (root)`.
-5. Guarda los cambios: tu simulador docente estará disponible en `https://<tu-usuario>.github.io/Immune-War-Sandbox/`.
-
----
 
 ## 🧪 Estructura del Proyecto
 
