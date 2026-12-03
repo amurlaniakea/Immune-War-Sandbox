@@ -19,3 +19,10 @@ test("Live demo URL in README", () => {
   const readme = fs.readFileSync("README.md", "utf8");
   assert.match(readme, /https:\/\/amurlaniakea\.github\.io\/Immune-War-Sandbox\//);
 });
+
+test("Theme toggle script and MagoPredator SPAIN signature present", () => {
+  const html = fs.readFileSync("index.html", "utf8");
+  assert.match(html, /id="repo-theme-script"/);
+  assert.match(html, /class="sig-mp">MagoPredator/);
+  assert.match(html, /class="sig-sp">SPAIN/);
+});

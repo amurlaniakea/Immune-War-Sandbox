@@ -635,6 +635,7 @@
       color: var(--neon-cyan);
     }
   </style>
+<style id="repo-theme-style">html[data-theme="light"]{filter:invert(1) hue-rotate(180deg)}html[data-theme="light"] canvas,html[data-theme="light"] img,html[data-theme="light"] video,html[data-theme="light"] #repo-footer{filter:invert(1) hue-rotate(180deg)}#repo-footer{background:#0b101b;color:#e2e8f0;border-top:1px solid rgba(148,163,184,.25);padding:12px 16px;font-family:monospace;font-size:12px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}#repo-footer a{color:#38bdf8}#themeToggleBtn{cursor:pointer;padding:4px 10px;border-radius:6px;border:1px solid #64748b;background:#1e293b;color:#f8fafc;font-family:monospace;font-size:12px}.sig-mp{color:#22c55e;font-weight:700}.sig-sp{color:#a855f7;font-weight:700}</style>
 </head>
 <body>
   <!-- ========================================================================
@@ -2136,6 +2137,7 @@
       };
     })();
   </script>
-<footer id="repo-footer" style="padding:12px;font-family:monospace;font-size:12px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;"><span>Pedro Sordo Martínez <amurlaniakea@gmail.com> · AGPL-3.0-or-later</span><a href="https://github.com/amurlaniakea/Immune-War-Sandbox" target="_blank" rel="noopener">GitHub: amurlaniakea/Immune-War-Sandbox</a><button type="button" id="themeToggleBtn" onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme==="light"?"dark":"light"">Dark / Light</button></footer>
+
+<footer id="repo-footer"><span>Pedro Sordo Martínez <amurlaniakea@gmail.com> · AGPL-3.0-or-later</span><a href="https://github.com/amurlaniakea/Immune-War-Sandbox" target="_blank" rel="noopener">GitHub: amurlaniakea/Immune-War-Sandbox</a><button type="button" id="themeToggleBtn">Dark / Light</button><span id="repo-sig"><span class="sig-mp">MagoPredator</span> <span class="sig-sp">SPAIN</span></span></footer><script id="repo-theme-script">(function(){const b=document.getElementById("themeToggleBtn");if(!b)return;b.addEventListener("click",function(){const next=document.documentElement.dataset.theme==="light"?"dark":"light";document.documentElement.dataset.theme=next;b.textContent=next==="light"?"Light / Dark":"Dark / Light";});})();</script>
 </body>
 </html>
