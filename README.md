@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later | Author: Pedro Sordo Martínez <amurlaniakea@gmail.com> -->
 # 🧬 Immune-War-Sandbox
 
+[![License: AGPL-3.0-or-later](https://img.shields.io/badge/License-AGPL_3.0_or_later-blue.svg)](LICENSE)
+
 > **Autómatas Celulares de Respuesta Inmune Innata // Innate Immune Response Cellular Automata**  
 > Laboratorio interactivo de inmunología computacional construido con HTML5 Canvas, CSS Bio-HUD de alto contraste y JavaScript ES6+ puro (**cero dependencias externas**).
 
@@ -54,3 +56,8 @@ Immune-War-Sandbox/
 - **Français (FR)**: Simulation pédagogique de la réponse immunitaire innée, cytokines et chimiotactisme.
 
 **Autor / Author / Auteur**: Pedro Sordo Martínez (`amurlaniakea@gmail.com`) · **Licencia / License**: `AGPL-3.0-or-later` · [Repositorio](https://github.com/amurlaniakea/Immune-War-Sandbox)
+
+## 📧 Contacto
+- **Autor**: Pedro Sordo Martínez
+- **e-mail**: amurlaniakea@gmail.com
+- **Hugging Face**: [MagoPredator](https://huggingface.co/MagoPredator)
